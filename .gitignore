@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.vs/
+.env
+.env.local
+.env*.local
+data/*.json
+knowledge/*.pdf
+*.log

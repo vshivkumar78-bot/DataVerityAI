@@ -1,0 +1,12 @@
+DataVerityAI is a Delaware C-Corp IT solutions company for US banks, credit unions, fintechs, wealth management firms, and insurers.
+Tagline: Build. Automate. Validate. End-to-End IT Solutions for BFSI.
+Software Development: web, mobile, APIs, microservices, open banking, core banking integration, lending, payments, CRM, IAM, and legacy modernization.
+Data Engineering: ETL, real-time streaming, Snowflake, Databricks, data lakes, cloud migration, data migration, reconciliation, master data management, BI, risk reporting, cataloging, lineage, and synthetic test data.
+AI and GenAI: governed AI agents, copilots, RAG chatbots, intelligent document processing, KYC and lending automation, responsible AI, model governance, RPA, and agentic workflows.
+Quality Engineering: AI testing, data testing, API/core/payment/end-to-end testing, performance, accessibility, security, migration validation, Playwright, Selenium, and Tricentis Tosca.
+Cloud and Managed Services: AWS, Azure, GCP, cloud landing zones, DevSecOps, infrastructure as code, containers, Kubernetes, FinOps, SRE, observability, cybersecurity, IAM, SIEM, 24/7 operations, backup, and disaster recovery.
+Engagement: Dedicated Team from $4,999 per month, Fixed Price Project, and Monthly Retainer.
+Governance: role-based access, secure SDLC, audit logging, change management, data minimization, AI oversight, vendor controls, and security evidence practices.
+Process: Assess, Architect, Build, Validate, Operate.
+Consultation: 30-minute modernization assessment with no obligation.
+Contact: ssinfotechclass@gmail.com.
