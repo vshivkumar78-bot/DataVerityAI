@@ -67,15 +67,20 @@ export async function POST(request: NextRequest) {
 	});
 
 	return NextResponse.json({
-	  ok: true,
+	  ok: result.persisted || result.notificationSent,
+	  persisted: result.persisted,
 	  notificationSent: result.notificationSent,
 	  notificationConfigured: result.notificationConfigured,
 	  contactEmail: process.env.NOTIFICATION_EMAIL || 'ssinfotechclass@gmail.com',
 	  message: result.notificationSent
-		? 'Thanks. Your details have been sent to our team, who will follow up.'
+		? 'Thanks. Your details have been emailed to our team, who will follow up.'
 		: result.notificationFailed
-		  ? 'Your details were saved, but the email alert could not be delivered. Please email our team directly using the link below.'
-		  : 'Your details were saved, but automated email alerts are not configured on this website yet. Email our team directly using the link below so they receive your inquiry.'
+		  ? result.persisted
+			? 'Your details were saved, but the email alert could not be delivered. Please email our team directly using the link below.'
+			: 'The email alert could not be delivered and this site could not store your details. Please email our team directly using the link below.'
+		  : result.persisted
+			? 'Your details were saved, but automated email alerts are not configured yet. Email our team using the link below so they receive your inquiry.'
+			: 'Automated email and lead storage are not configured on this website yet. Email our team using the link below so they receive your inquiry.'
 	});
   } catch (error) {
 	console.error('Website lead submission failed', error);

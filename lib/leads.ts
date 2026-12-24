@@ -29,7 +29,8 @@ export type LeadInput = {
   source: string;
 };
 
-export async function saveLead(input: LeadInput): Promise<{ notificationSent: boolean; notificationConfigured: boolean; notificationFailed?: boolean }> {
+export async function saveLead(input: LeadInput): Promise<{ persisted: boolean; notificationSent: boolean; notificationConfigured: boolean; notificationFailed?: boolean }> {
+  let persisted = false;
   if (process.env.DATABASE_URL) {
 	const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false });
 	try {
@@ -59,16 +60,20 @@ export async function saveLead(input: LeadInput): Promise<{ notificationSent: bo
 		'INSERT INTO leads (name, email, company, phone, need, timeline, session_id, question, source) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
 		[input.name, input.email, input.company, input.phone || null, input.need, input.timeline || null, input.sessionId, input.question || null, input.source]
 	  );
+	  persisted = true;
+	} catch (error) {
+	  console.error('Lead database write failed', error);
 	} finally {
 	  await pool.end();
 	}
   } else if (process.env.NODE_ENV !== 'production') {
 	await appendJson('leads.json', { ...input, createdAt: new Date().toISOString() });
+	persisted = true;
   } else {
 	console.warn('Lead database is not configured; production leads will only be emailed when email delivery is configured.');
   }
 
-  if (!process.env.RESEND_API_KEY) return { notificationSent: false, notificationConfigured: false };
+  if (!process.env.RESEND_API_KEY) return { persisted, notificationSent: false, notificationConfigured: false };
 
   const response = await fetch('https://api.resend.com/emails', {
 	method: 'POST',
@@ -85,9 +90,9 @@ export async function saveLead(input: LeadInput): Promise<{ notificationSent: bo
   });
   if (!response.ok) {
 	console.error(`Lead email notification failed with status ${response.status}`);
-	return { notificationSent: false, notificationConfigured: true, notificationFailed: true };
+	return { persisted, notificationSent: false, notificationConfigured: true, notificationFailed: true };
   }
-  return { notificationSent: true, notificationConfigured: true };
+  return { persisted, notificationSent: true, notificationConfigured: true };
 }
 
 export async function trackAnalytics(record: { sessionId: string; question: string; humanFallback: boolean; leadCaptured: boolean }) {
