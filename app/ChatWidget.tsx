@@ -5,6 +5,20 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 type Message = { role: 'assistant' | 'user'; content: string };
 type LeadDetails = { name: string; email: string; company: string; phone: string; need: string; timeline: string; consent: boolean };
 
+function makeLeadEmailLink(details: LeadDetails, question: string) {
+  const subject = encodeURIComponent('Website inquiry - DataVerityAI');
+  const body = encodeURIComponent([
+    `Name: ${details.name}`,
+    `Work email: ${details.email}`,
+    `Company: ${details.company}`,
+    `Phone: ${details.phone || 'Not provided'}`,
+    `Technology need: ${details.need}`,
+    `Timeline: ${details.timeline || 'Not provided'}`,
+    `Project details: ${question || 'Not provided'}`
+  ].join('\\n'));
+  return `mailto:ssinfotechclass@gmail.com?subject=${subject}&body=${body}`;
+}
+
 function makeSessionId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
   return `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -117,24 +131,16 @@ export default function ChatWidget() {
 		body: JSON.stringify({ ...leadDetails, sessionId, question: messages.filter((message) => message.role === 'user').at(-1)?.content || '' })
 	  });
 	  const result = await response.json();
-	  if (!response.ok) throw new Error(result.error || 'We could not save your details. Please try again.');
+	  if (!response.ok) throw new Error(result.error || 'Automated email could not be sent. Use the email link below.');
 	  setLeadStatus(result.message);
 	  setMessages((current) => [...current, { role: 'assistant', content: result.message }]);
 	  if (!result.notificationSent) {
-		const subject = encodeURIComponent('Website inquiry - DataVerityAI');
-		const body = encodeURIComponent([
-		  `Name: ${leadDetails.name}`,
-		  `Work email: ${leadDetails.email}`,
-		  `Company: ${leadDetails.company}`,
-		  `Phone: ${leadDetails.phone || 'Not provided'}`,
-		  `Technology need: ${leadDetails.need}`,
-		  `Timeline: ${leadDetails.timeline || 'Not provided'}`
-		].join('\\n'));
-		setLeadFallbackLink(`mailto:${result.contactEmail || 'ssinfotechclass@gmail.com'}?subject=${subject}&body=${body}`);
+		setLeadFallbackLink(makeLeadEmailLink(leadDetails, messages.filter((message) => message.role === 'user').at(-1)?.content || ''));
 	  }
 	  if (result.notificationSent) setLeadFormOpen(false);
 	} catch (error) {
-	  setLeadStatus(error instanceof Error ? error.message : 'We could not save your details. Please try again.');
+	  setLeadStatus(`${error instanceof Error ? error.message : 'Automated email could not be sent.'} Please use the email link below to send your inquiry.`);
+	  setLeadFallbackLink(makeLeadEmailLink(leadDetails, messages.filter((message) => message.role === 'user').at(-1)?.content || ''));
 	} finally {
 	  setLeadSubmitting(false);
 	}

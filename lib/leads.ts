@@ -62,8 +62,10 @@ export async function saveLead(input: LeadInput): Promise<{ notificationSent: bo
 	} finally {
 	  await pool.end();
 	}
-  } else {
+  } else if (process.env.NODE_ENV !== 'production') {
 	await appendJson('leads.json', { ...input, createdAt: new Date().toISOString() });
+  } else {
+	console.warn('Lead database is not configured; production leads will only be emailed when email delivery is configured.');
   }
 
   if (!process.env.RESEND_API_KEY) return { notificationSent: false, notificationConfigured: false };
@@ -89,5 +91,10 @@ export async function saveLead(input: LeadInput): Promise<{ notificationSent: bo
 }
 
 export async function trackAnalytics(record: { sessionId: string; question: string; humanFallback: boolean; leadCaptured: boolean }) {
-  await appendJson('analytics.json', { ...record, createdAt: new Date().toISOString() });
+  const event = { ...record, createdAt: new Date().toISOString() };
+  if (process.env.NODE_ENV === 'production') {
+    console.info('Chat analytics event', event);
+    return;
+  }
+  await appendJson('analytics.json', event);
 }
